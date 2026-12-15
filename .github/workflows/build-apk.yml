@@ -16,14 +16,14 @@ jobs:
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: "17"
-          distribution: "temurin"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Scaffold XyDrox Engine Project
+      - name: Accept Android SDK Licenses & Scaffold Project
         run: |
+          set -e
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
           mkdir -p app/src/main/java/com/xydrox/engine
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/values
@@ -490,8 +490,7 @@ jobs:
                               addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                           })
                       }
-                  }
-                  val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                  }SION.SDK_INT >= Build.VERSION_CODES.O) {
                       WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                   } else {
                       @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
@@ -522,14 +521,16 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          set -e
           if [ ! -f "./gradlew" ]; then
             gradle wrapper --gradle-version 8.9 --distribution-type all
           fi
           chmod +x ./gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: XyDrox-Engine-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+                  val type = if (Build.VER
